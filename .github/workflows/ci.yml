@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 # Runs on every push to test/main and every PR targeting them.
 # Nothing merges into main or test unless this passes (enforced via
@@ -21,12 +21,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: "npm"
+          node-version: 22
+          cache: 'npm'
           cache-dependency-path: my-react-app/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Lint
         run: npm run lint
@@ -48,8 +48,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: "npm"
+          node-version: 22
+          cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
