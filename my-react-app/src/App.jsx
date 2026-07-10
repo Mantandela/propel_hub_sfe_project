@@ -2,14 +2,12 @@ import { useState, useEffect } from 'react';
 import { supabase } from './utils/supabaseClient';
 import AuthPage from './pages/Auth.jsx';
 import TenantDashboard from './pages/TenantDashboard.jsx';
-// Wire this in once LandlordDashboard.jsx and its child components
-// (LandlordOverview, ManageProperties, UploadProperty, LandlordChats)
-// are actually built:
-// import LandlordDashboard from './pages/LandlordDashboard.jsx';
+import LandlordDashboard from './pages/LandlordDashboard.jsx';
 
 function App() {
   const [session, setSession] = useState(null);
   const [role, setRole] = useState(null);
+  const [userName, setUserName] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,7 +17,7 @@ function App() {
       if (currentSession?.user) {
         const { data: profile, error } = await supabase
           .from('users')
-          .select('role')
+          .select('role, user_name')
           .eq('user_id', currentSession.user.id)
           .single();
 
@@ -27,8 +25,10 @@ function App() {
           console.warn('Could not load user role, defaulting to tenant:', error.message);
         }
         setRole(profile?.role || 'tenant');
+        setUserName(profile?.user_name || null);
       } else {
         setRole(null);
+        setUserName(null);
       }
 
       setLoading(false);
@@ -64,16 +64,10 @@ function App() {
   }
 
   if (role === 'landlord' || role === 'owner') {
-    // Swap this placeholder for <LandlordDashboard sessionUser={session.user} />
-    // once that page and its child components are built.
-    return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center text-xs font-semibold text-slate-400">
-        Landlord dashboard coming soon.
-      </div>
-    );
+    return <LandlordDashboard sessionUser={session.user} userName={userName} />;
   }
 
-  return <TenantDashboard sessionUser={session.user} />;
+  return <TenantDashboard sessionUser={session.user} userName={userName} />;
 }
 
 export default App;

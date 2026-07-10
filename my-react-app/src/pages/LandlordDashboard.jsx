@@ -1,96 +1,127 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { UserCog, Building2, PlusCircle, CalendarClock, MessageSquare } from 'lucide-react';
+import MessagesView from './MessagesView';
+import DashboardSidebar from '../components/DashboardSidebar';
 import LandlordOverview from '../components/LandlordOverview';
 import ManageProperties from '../components/ManageProperties';
 import UploadProperty from '../components/UploadProperty';
-import LandlordChats from '../components/LandlordChats';
+import MessagesBanner from '../components/MessagesBanner';
+import { useLandlordListings } from '../hooks/useLandlordListings';
+import { supabase } from '../utils/supabaseClient';
 
-export default function LandlordDashboard({ sessionUser }) {
-  const [activeTab, setActiveTab] = useState('manage'); // Options: 'manage', 'upload', 'chats'
+const TABS = [
+  { key: 'manage', navLabel: 'Manage Houses', tabLabel: 'Manage Properties', icon: Building2 },
+  { key: 'upload', navLabel: 'Upload Property', tabLabel: 'Upload New Property', icon: PlusCircle },
+  { key: 'bookings', navLabel: 'Tour Bookings', tabLabel: 'Tenant Tour Bookings', icon: CalendarClock },
+  { key: 'messages', navLabel: 'Tenant Chats', tabLabel: 'Messages with Tenants', icon: MessageSquare },
+];
 
-  // sessionUser comes from App.jsx (already resolved from the Supabase session),
-  // so this component doesn't need to fetch its own copy of the user.
-  const displayName = sessionUser?.email?.split('@')[0] || 'Owner Account';
-  const initials = displayName?.[0]?.toUpperCase() || 'O';
+function LandlordDashboard({ sessionUser, userName }) {
+  const [activeTab, setActiveTab] = useState('manage');
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { listings, loading, errorMsg, refetch, updateStatus, deleteListing } = useLandlordListings(sessionUser?.id);
+
+  useEffect(() => {
+    if (!sessionUser?.id) return;
+
+    const loadUnreadCount = async () => {
+      const { count } = await supabase
+        .from('messages')
+        .select('*', { count: 'exact', head: true })
+        .eq('receiver_id', sessionUser.id)
+        .eq('is_read', false);
+      setUnreadCount(count || 0);
+    };
+
+    loadUnreadCount();
+  }, [sessionUser?.id, activeTab]);
+
+  const navItems = TABS.map(({ key, navLabel, icon, ...rest }) => ({
+    key,
+    label: navLabel,
+    icon,
+    badge: key === 'messages' ? unreadCount : undefined,
+    ...rest,
+  }));
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc', fontFamily: 'sans-serif' }}>
+    <div className="min-h-screen w-full flex bg-[#f8fafc] text-slate-800 font-sans">
+      <DashboardSidebar
+        navItems={navItems}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        sessionUser={sessionUser}
+        userName={userName}
+        roleLabel="Owner Account"
+        activeAccent="bg-emerald-600 shadow-emerald-600/30"
+      />
 
-      {/* 1. Left Sidebar Navigation */}
-      <div style={{ width: '240px', backgroundColor: '#0f172a', color: '#f8fafc', padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#fff' }}>Propel Hub</h2>
-          <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Apartment Finder</span>
-        </div>
-
-        {/* Persona Control Switcher Mock */}
-        <div style={{ backgroundColor: '#1e293b', padding: '8px', borderRadius: '8px', fontSize: '0.8rem' }}>
-          <div style={{ color: '#94a3b8', marginBottom: '6px', fontSize: '0.7rem' }}>ACTIVE PERSONA</div>
-          <div style={{ display: 'flex', gap: '4px' }}>
-            <span style={{ padding: '4px 8px', color: '#94a3b8' }}>Tenant</span>
-            <span style={{ padding: '4px 8px', backgroundColor: '#10b981', color: '#fff', borderRadius: '4px', fontWeight: '600' }}>Owner</span>
-          </div>
-        </div>
-
-        {/* Sidebar Navigation Items */}
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-          <button
-            onClick={() => setActiveTab('manage')}
-            style={{ width: '100%', textAlign: 'left', padding: '12px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: '600', fontSize: '0.9rem', backgroundColor: activeTab === 'manage' ? '#10b981' : 'transparent', color: activeTab === 'manage' ? '#fff' : '#94a3b8' }}
-          >
-            📁 Manage Houses
-          </button>
-          <button
-            onClick={() => setActiveTab('upload')}
-            style={{ width: '100%', textAlign: 'left', padding: '12px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: '600', fontSize: '0.9rem', backgroundColor: activeTab === 'upload' ? '#10b981' : 'transparent', color: activeTab === 'upload' ? '#fff' : '#94a3b8' }}
-          >
-            ➕ Upload Property
-          </button>
-          <button
-            onClick={() => setActiveTab('chats')}
-            style={{ width: '100%', textAlign: 'left', padding: '12px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: '600', fontSize: '0.9rem', backgroundColor: activeTab === 'chats' ? '#10b981' : 'transparent', color: activeTab === 'chats' ? '#fff' : '#94a3b8', display: 'flex', justifyContent: 'space-between' }}
-          >
-            💬 Tenant Chats
-            <span style={{ backgroundColor: '#ef4444', color: '#fff', fontSize: '0.75rem', padding: '2px 6px', borderRadius: '10px' }}>4</span>
-          </button>
-        </nav>
-
-        {/* Bottom Profile Footer Container */}
-        <div style={{ borderTop: '1px solid #334155', paddingTop: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>{initials}</div>
+      <main className="flex-1 flex flex-col overflow-y-auto h-screen p-8">
+        <header className="flex justify-between items-start mb-6">
           <div>
-            <div style={{ fontSize: '0.85rem', fontWeight: '600' }}>{displayName}</div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Owner Account</div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <UserCog className="w-5 h-5 text-emerald-600" /> Landlord Workspace
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Welcome back, Landlord. Review tenant inquiries, accept scheduled tours, or list brand-new rentals.
+            </p>
           </div>
+          <div className="bg-white border border-slate-200 px-3 py-1 rounded-full text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            Role: Owner
+          </div>
+        </header>
+
+        <div className="space-y-6">
+          {(activeTab === 'manage' || activeTab === 'bookings') && <LandlordOverview listings={listings} />}
+
+          <div className="flex gap-6 border-b border-slate-200">
+            {TABS.map(({ key, tabLabel, icon: Icon }) => (
+              <button
+                key={key}
+                onClick={() => setActiveTab(key)}
+                className={`flex items-center gap-1.5 pb-3 text-xs font-bold transition-colors border-b-2 -mb-px ${
+                  activeTab === key ? 'text-blue-600 border-blue-600' : 'text-slate-500 border-transparent hover:text-slate-700'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" /> {tabLabel}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'manage' && (
+            <ManageProperties
+              listings={listings}
+              loading={loading}
+              errorMsg={errorMsg}
+              updateStatus={updateStatus}
+              deleteListing={deleteListing}
+            />
+          )}
+
+          {activeTab === 'upload' && <UploadProperty ownerId={sessionUser?.id} onUploadSuccess={() => { refetch(); setActiveTab('manage'); }} />}
+
+          {activeTab === 'bookings' && (
+            <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
+              📅 Tour booking requests from tenants will appear here once scheduling is built.
+            </div>
+          )}
+
+          {activeTab === 'messages' && (
+            sessionUser ? (
+              <div className="space-y-4">
+                <MessagesBanner />
+                <MessagesView currentUserId={sessionUser.id} userRole="landlord" />
+              </div>
+            ) : (
+              <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
+                🔒 Session unavailable. Please return to the application authentication gate to sign in.
+              </div>
+            )
+          )}
         </div>
-      </div>
-
-      {/* 2. Main Body Working Board Content */}
-      <div style={{ flex: 1, padding: '32px', overflowY: 'auto' }}>
-
-        {/* Workspace Title Greetings */}
-        <div style={{ marginBottom: '24px' }}>
-          <h1 style={{ margin: 0, fontSize: '1.75rem', color: '#0f172a', fontWeight: '700' }}>🧑‍💼 Landlord Workspace</h1>
-          <p style={{ margin: '4px 0 0 0', color: '#64748b', fontSize: '0.9rem' }}>Welcome back. Review tenant inquiries, update unit availability, or list new rentals.</p>
-        </div>
-
-        {/* Top Analytics Component Shared Row */}
-        <LandlordOverview currentUserId={sessionUser?.id} />
-
-        {/* Tab Context Segment Navigation Tabs */}
-        <div style={{ display: 'flex', gap: '24px', borderBottom: '1px solid #e2e8f0', marginBottom: '24px', marginTop: '32px' }}>
-          <button onClick={() => setActiveTab('manage')} style={{ paddingBottom: '12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600', color: activeTab === 'manage' ? '#2563eb' : '#64748b', borderBottom: activeTab === 'manage' ? '2px solid #2563eb' : 'none' }}>📋 Manage Properties</button>
-          <button onClick={() => setActiveTab('upload')} style={{ paddingBottom: '12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600', color: activeTab === 'upload' ? '#2563eb' : '#64748b', borderBottom: activeTab === 'upload' ? '2px solid #2563eb' : 'none' }}>📤 Upload New Property</button>
-          <button onClick={() => setActiveTab('chats')} style={{ paddingBottom: '12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600', color: activeTab === 'chats' ? '#2563eb' : '#64748b', borderBottom: activeTab === 'chats' ? '2px solid #2563eb' : 'none' }}>💬 Messages with Tenants</button>
-        </div>
-
-        {/* Dynamic Inner Tab View Renders */}
-        <div>
-          {activeTab === 'manage' && <ManageProperties currentUserId={sessionUser?.id} />}
-          {activeTab === 'upload' && <UploadProperty currentUserId={sessionUser?.id} onUploadSuccess={() => setActiveTab('manage')} />}
-          {activeTab === 'chats' && <LandlordChats currentUserId={sessionUser?.id} />}
-        </div>
-
-      </div>
+      </main>
     </div>
   );
 }
+
+export default LandlordDashboard;

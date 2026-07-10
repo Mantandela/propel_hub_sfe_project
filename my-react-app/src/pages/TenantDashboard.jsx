@@ -2,6 +2,7 @@ import { useState } from 'react';
 import MessagesView from './MessagesView';
 import DashboardSidebar from '../components/DashboardSidebar';
 import ListingCard from '../components/ListingCard';
+import MessagesBanner from '../components/MessagesBanner';
 import { useListings } from '../hooks/useListings';
 import { useListingFilters } from '../hooks/useListingFilters';
 import { Compass, MessageSquare, Calendar, Heart, Search, SlidersHorizontal } from 'lucide-react';
@@ -20,7 +21,7 @@ const TAB_TITLES = {
   favorites: 'Saved Properties',
 };
 
-function TenantDashboard({ sessionUser }) {
+function TenantDashboard({ sessionUser, userName }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const { listings, loading, errorMsg } = useListings();
   const {
@@ -49,7 +50,8 @@ function TenantDashboard({ sessionUser }) {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         sessionUser={sessionUser}
-        roleLabel="Tenant Workspace"
+        userName={userName}
+        roleLabel="Tenant Account"
       />
 
       <main className="flex-1 flex flex-col overflow-y-auto h-screen p-8">
@@ -186,7 +188,10 @@ function TenantDashboard({ sessionUser }) {
 
         {activeTab === 'messages' && (
           sessionUser ? (
-            <MessagesView currentUserId={sessionUser.id} userRole="tenant" />
+            <div className="space-y-4">
+              <MessagesBanner />
+              <MessagesView currentUserId={sessionUser.id} userRole="tenant" />
+            </div>
           ) : (
             <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
               🔒 Session unavailable. Please return to the application authentication gate to sign in.
