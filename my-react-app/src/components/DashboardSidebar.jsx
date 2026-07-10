@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Shared dashboard sidebar shell used by TenantDashboard and (eventually)
  * LandlordDashboard, so the nav shell isn't duplicated between them.

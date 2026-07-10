@@ -30,6 +30,7 @@ export function useListings() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load listings on mount
     fetchListings();
   }, [fetchListings]);
 

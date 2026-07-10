@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { loginUser, registerUser } from '../utils/authService';
 
 function Auth() {

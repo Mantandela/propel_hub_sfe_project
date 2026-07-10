@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from './utils/supabaseClient';
 import AuthPage from './pages/Auth.jsx';
 import TenantDashboard from './pages/TenantDashboard.jsx';
-// Wire this in once LandlordDashboard.jsx is ready:
+// Wire this in once LandlordDashboard.jsx and its child components
+// (LandlordOverview, ManageProperties, UploadProperty, LandlordChats)
+// are actually built:
 // import LandlordDashboard from './pages/LandlordDashboard.jsx';
 
 function App() {
@@ -63,7 +65,7 @@ function App() {
 
   if (role === 'landlord' || role === 'owner') {
     // Swap this placeholder for <LandlordDashboard sessionUser={session.user} />
-    // once that file is built and shared.
+    // once that page and its child components are built.
     return (
       <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center text-xs font-semibold text-slate-400">
         Landlord dashboard coming soon.

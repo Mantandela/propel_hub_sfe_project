@@ -1,4 +1,3 @@
-import React from 'react';
 import { MapPin, Sparkles } from 'lucide-react';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&auto=format&fit=crop&q=80';

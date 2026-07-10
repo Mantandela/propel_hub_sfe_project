@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
 export default function MessagesView({ currentUserId }) {
@@ -51,6 +51,7 @@ export default function MessagesView({ currentUserId }) {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load inbox on mount / when the user changes
     if (currentUserId) fetchInbox();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserId]);

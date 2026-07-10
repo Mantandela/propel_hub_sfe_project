@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import MessagesView from './MessagesView';
 import DashboardSidebar from '../components/DashboardSidebar';
 import ListingCard from '../components/ListingCard';
