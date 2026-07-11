@@ -16,15 +16,16 @@ function StatCard({ icon: Icon, iconBg, iconColor, label, value }) {
 
 /**
  * Top stat-card row for the Landlord Workspace. Derives its numbers from the
- * listings already loaded by useLandlordListings in LandlordDashboard, so it
- * doesn't run its own queries.
+ * listings and tours already loaded by useLandlordListings / useTours in
+ * LandlordDashboard, so it doesn't run its own queries.
  */
-function LandlordOverview({ listings }) {
+function LandlordOverview({ listings, tours = [] }) {
   const totalHouses = listings.length;
   const pendingApprovals = listings.filter((l) => l.approval_status === 'pending').length;
   const monthlyYield = listings
     .filter((l) => l.status === 'rented')
     .reduce((sum, l) => sum + Number(l.rent_amount || 0), 0);
+  const pendingTours = tours.filter((t) => t.status === 'pending').length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -54,7 +55,7 @@ function LandlordOverview({ listings }) {
         iconBg="bg-indigo-50"
         iconColor="text-indigo-600"
         label="Tour Schedules"
-        value="0 Inquiries"
+        value={`${pendingTours} Inquir${pendingTours === 1 ? 'y' : 'ies'}`}
       />
     </div>
   );

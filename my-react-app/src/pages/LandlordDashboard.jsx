@@ -6,7 +6,9 @@ import LandlordOverview from '../components/LandlordOverview';
 import ManageProperties from '../components/ManageProperties';
 import UploadProperty from '../components/UploadProperty';
 import MessagesBanner from '../components/MessagesBanner';
+import TourBookingsList from '../components/TourBookingsList';
 import { useLandlordListings } from '../hooks/useLandlordListings';
+import { useTours } from '../hooks/useTours';
 import { supabase } from '../utils/supabaseClient';
 
 const TABS = [
@@ -20,6 +22,10 @@ function LandlordDashboard({ sessionUser, userName }) {
   const [activeTab, setActiveTab] = useState('manage');
   const [unreadCount, setUnreadCount] = useState(0);
   const { listings, loading, errorMsg, refetch, updateStatus, deleteListing } = useLandlordListings(sessionUser?.id);
+  const { tours, loading: toursLoading, errorMsg: toursError, updateStatus: updateTourStatus } = useTours({
+    userId: sessionUser?.id,
+    role: 'landlord',
+  });
 
   useEffect(() => {
     if (!sessionUser?.id) return;
@@ -72,7 +78,7 @@ function LandlordDashboard({ sessionUser, userName }) {
         </header>
 
         <div className="space-y-6">
-          {(activeTab === 'manage' || activeTab === 'bookings') && <LandlordOverview listings={listings} />}
+          {(activeTab === 'manage' || activeTab === 'bookings') && <LandlordOverview listings={listings} tours={tours} />}
 
           <div className="flex gap-6 border-b border-slate-200">
             {TABS.map(({ key, tabLabel, icon: Icon }) => (
@@ -101,9 +107,16 @@ function LandlordDashboard({ sessionUser, userName }) {
           {activeTab === 'upload' && <UploadProperty ownerId={sessionUser?.id} onUploadSuccess={() => { refetch(); setActiveTab('manage'); }} />}
 
           {activeTab === 'bookings' && (
-            <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
-              📅 Tour booking requests from tenants will appear here once scheduling is built.
-            </div>
+            <TourBookingsList
+              tours={tours}
+              loading={toursLoading}
+              errorMsg={toursError}
+              role="landlord"
+              onUpdateStatus={updateTourStatus}
+              title="Tenant Tour Requests"
+              subtitle="Confirm or decline virtual and in-person tour requests for your properties."
+              emptyLabel="No tour requests yet. They'll show up here as tenants request them from Messages."
+            />
           )}
 
           {activeTab === 'messages' && (

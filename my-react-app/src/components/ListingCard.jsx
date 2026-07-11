@@ -1,8 +1,8 @@
-import { MapPin, Sparkles } from 'lucide-react';
+import { MapPin, Heart } from 'lucide-react';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&auto=format&fit=crop&q=80';
 
-function ListingCard({ listing, onContact, onViewDetails }) {
+function ListingCard({ listing, onContact, onViewDetails, isFavorited, onToggleFavorite }) {
   const cardImage = listing.images?.length > 0 ? listing.images[0] : FALLBACK_IMAGE;
 
   return (
@@ -13,9 +13,20 @@ function ListingCard({ listing, onContact, onViewDetails }) {
           <span className="absolute top-3 left-3 bg-white/90 text-slate-800 text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs uppercase tracking-wide">
             {listing.status || 'Active'}
           </span>
+          {onToggleFavorite && (
+            <button
+              onClick={() => onToggleFavorite(listing.listing_id)}
+              title={isFavorited ? 'Remove from favorites' : 'Save to favorites'}
+              className={`absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                isFavorited ? 'bg-red-500 text-white' : 'bg-white/90 text-slate-400 hover:text-red-500'
+              }`}
+            >
+              <Heart className="w-3.5 h-3.5" fill={isFavorited ? 'currentColor' : 'none'} />
+            </button>
+          )}
           {listing.is_furnished && (
-            <span className="absolute top-3 right-3 bg-blue-600 text-white text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-0.5">
-              <Sparkles className="w-2 h-2" /> Furnished
+            <span className="absolute bottom-3 right-3 bg-blue-600 text-white text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+              Furnished
             </span>
           )}
           <div className="absolute bottom-3 left-3 bg-slate-900/80 text-white font-extrabold text-xs px-2 py-1 rounded-lg backdrop-blur-xs">

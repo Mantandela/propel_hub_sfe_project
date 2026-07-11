@@ -3,8 +3,11 @@ import MessagesView from './MessagesView';
 import DashboardSidebar from '../components/DashboardSidebar';
 import ListingCard from '../components/ListingCard';
 import MessagesBanner from '../components/MessagesBanner';
+import TourBookingsList from '../components/TourBookingsList';
 import { useListings } from '../hooks/useListings';
 import { useListingFilters } from '../hooks/useListingFilters';
+import { useFavorites } from '../hooks/useFavorites';
+import { useTours } from '../hooks/useTours';
 import { Compass, MessageSquare, Calendar, Heart, Search, SlidersHorizontal } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -23,6 +26,7 @@ const TAB_TITLES = {
 
 function TenantDashboard({ sessionUser, userName }) {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [pendingChatRequest, setPendingChatRequest] = useState(null);
   const { listings, loading, errorMsg } = useListings();
   const {
     searchQuery,
@@ -36,10 +40,17 @@ function TenantDashboard({ sessionUser, userName }) {
     resetFilters,
     filteredListings,
   } = useListingFilters(listings);
+  const { favoriteListings, favoriteIds, loading: favoritesLoading, toggleFavorite } = useFavorites(sessionUser?.id);
+  const { tours, loading: toursLoading, errorMsg: toursError, updateStatus: updateTourStatus } = useTours({
+    userId: sessionUser?.id,
+    role: 'tenant',
+  });
 
-  // Placeholder hook point: wire this into MessagesView to prefill a
-  // conversation about a specific listing once that flow is built.
-  const handleContact = () => {
+  // "Contact Agent" on a listing card jumps straight into a conversation
+  // with that listing's owner, prefilled with the listing so Schedule Tour
+  // (which needs a listing_id) has something to attach to.
+  const handleContact = (listing) => {
+    setPendingChatRequest({ partnerId: listing.owner_id, listingId: listing.listing_id, requestedAt: Date.now() });
     setActiveTab('messages');
   };
 
@@ -176,7 +187,13 @@ function TenantDashboard({ sessionUser, userName }) {
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {filteredListings.map((apt) => (
-                        <ListingCard key={apt.listing_id} listing={apt} onContact={handleContact} />
+                        <ListingCard
+                          key={apt.listing_id}
+                          listing={apt}
+                          onContact={handleContact}
+                          isFavorited={favoriteIds.has(apt.listing_id)}
+                          onToggleFavorite={toggleFavorite}
+                        />
                       ))}
                     </div>
                   </>
@@ -190,7 +207,7 @@ function TenantDashboard({ sessionUser, userName }) {
           sessionUser ? (
             <div className="space-y-4">
               <MessagesBanner />
-              <MessagesView currentUserId={sessionUser.id} userRole="tenant" />
+              <MessagesView currentUserId={sessionUser.id} userRole="tenant" openChatRequest={pendingChatRequest} />
             </div>
           ) : (
             <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
@@ -200,15 +217,38 @@ function TenantDashboard({ sessionUser, userName }) {
         )}
 
         {activeTab === 'bookings' && (
-          <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
-            📅 Booking schedules view container. Active viewing appointments and lease states will appear here.
-          </div>
+          <TourBookingsList
+            tours={tours}
+            loading={toursLoading}
+            errorMsg={toursError}
+            role="tenant"
+            onUpdateStatus={updateTourStatus}
+            title="My Scheduled Tours"
+            subtitle="Virtual and in-person tour requests you've sent to landlords."
+            emptyLabel="No tours scheduled yet. Message a landlord about a listing to request one."
+          />
         )}
 
         {activeTab === 'favorites' && (
-          <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">
-            ❤️ Saved items view container. Starred listings pinned for quick reference will show here.
-          </div>
+          favoritesLoading ? (
+            <div className="text-center py-12 text-slate-400 text-xs font-medium">Loading saved properties...</div>
+          ) : favoriteListings.length === 0 ? (
+            <div className="bg-white border border-slate-100 rounded-2xl p-12 text-center text-slate-400 text-xs">
+              No saved properties yet. Tap the heart on any listing to save it here.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {favoriteListings.map((listing) => (
+                <ListingCard
+                  key={listing.listing_id}
+                  listing={listing}
+                  onContact={handleContact}
+                  isFavorited
+                  onToggleFavorite={toggleFavorite}
+                />
+              ))}
+            </div>
+          )
         )}
       </main>
     </div>

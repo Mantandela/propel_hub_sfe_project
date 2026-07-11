@@ -1,19 +1,43 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { CalendarPlus } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
+import ScheduleTourModal from '../components/ScheduleTourModal';
 
-export default function MessagesView({ currentUserId }) {
+export default function MessagesView({ currentUserId, userRole, openChatRequest }) {
   const [conversations, setConversations] = useState([]);
-  const [activeChat, setActiveChat] = useState(null); // { partnerId, listingId, partnerEmail }
+  const [activeChat, setActiveChat] = useState(null); // { partnerId, listingId }
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [activeListingTitle, setActiveListingTitle] = useState(null);
+  const [showScheduleTour, setShowScheduleTour] = useState(false);
+  // { [user_id]: { user_name, email } } -- resolves partner IDs to display
+  // names everywhere in this view, regardless of how the chat was opened
+  // (clicked from the sidebar, "Contact Agent", or the name search below).
+  const [partnerProfiles, setPartnerProfiles] = useState({});
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newChatEmail, setNewChatEmail] = useState('');
+  const [nameQuery, setNameQuery] = useState('');
+  const [nameResults, setNameResults] = useState([]);
+  const [searchingNames, setSearchingNames] = useState(false);
+  const [selectedRecipient, setSelectedRecipient] = useState(null);
   const [newChatListingId, setNewChatListingId] = useState('');
   const [modalError, setModalError] = useState('');
 
   const messagesEndRef = useRef(null);
+
+  const getPartnerLabel = (partnerId) => {
+    const profile = partnerProfiles[partnerId];
+    return profile?.user_name || profile?.email || 'Loading...';
+  };
+
+  // Guards against showing a message twice: once from the optimistic append
+  // in handleSendMessage, and again if a Realtime INSERT event for the same
+  // row also arrives (Realtime replication may or may not be enabled for
+  // this table, so both paths need to be safe on their own).
+  const appendMessageIfNew = (message) => {
+    setMessages((prev) => (prev.some((m) => m.message_id === message.message_id) ? prev : [...prev, message]));
+  };
 
   const fetchInbox = async () => {
     const { data, error } = await supabase
@@ -44,8 +68,25 @@ export default function MessagesView({ currentUserId }) {
     const conversationList = Object.values(chatGroups);
     setConversations(conversationList);
 
-    if (conversationList.length > 0 && !activeChat) {
-      setActiveChat(conversationList[0]);
+    const partnerIds = conversationList.map((c) => c.partnerId);
+    if (partnerIds.length > 0) {
+      const { data: profiles } = await supabase.from('users').select('user_id, user_name, email').in('user_id', partnerIds);
+      if (profiles) {
+        setPartnerProfiles((prev) => {
+          const merged = { ...prev };
+          profiles.forEach((p) => {
+            merged[p.user_id] = p;
+          });
+          return merged;
+        });
+      }
+    }
+
+    // Functional form is required here: this runs after an await, so a
+    // closed-over `activeChat` would be stale and could clobber a chat that
+    // was prefilled (e.g. by "Contact Agent") while this fetch was in flight.
+    if (conversationList.length > 0) {
+      setActiveChat((current) => current || conversationList[0]);
     }
     setLoading(false);
   };
@@ -56,25 +97,81 @@ export default function MessagesView({ currentUserId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUserId]);
 
+  // Lets a parent (e.g. "Contact Agent" on a listing card) jump straight
+  // into a conversation with a specific owner about a specific listing,
+  // instead of requiring the user to know that person's email.
+  useEffect(() => {
+    if (openChatRequest?.partnerId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: parent is requesting a specific chat be opened
+      setActiveChat({ partnerId: openChatRequest.partnerId, listingId: openChatRequest.listingId || null });
+    }
+  }, [openChatRequest]);
+
+  const fetchChatThread = useCallback(async () => {
+    if (!activeChat || !currentUserId) return;
+
+    const { data, error } = await supabase
+      .from('messages')
+      .select('*')
+      .or(
+        `and(sender_id.eq.${currentUserId},receiver_id.eq.${activeChat.partnerId}),and(sender_id.eq.${activeChat.partnerId},receiver_id.eq.${currentUserId})`
+      )
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error loading thread:', error.message);
+    } else {
+      setMessages(data);
+    }
+  }, [activeChat, currentUserId]);
+
+  useEffect(() => {
+    const partnerId = activeChat?.partnerId;
+    if (!partnerId) return;
+
+    let cancelled = false;
+    supabase
+      .from('users')
+      .select('user_id, user_name, email')
+      .eq('user_id', partnerId)
+      .single()
+      .then(({ data }) => {
+        if (!cancelled && data) {
+          setPartnerProfiles((prev) => ({ ...prev, [data.user_id]: data }));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeChat?.partnerId]);
+
+  useEffect(() => {
+    if (!activeChat?.listingId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: clear stale title when switching to a listing-less chat
+      setActiveListingTitle(null);
+      return;
+    }
+
+    let cancelled = false;
+    supabase
+      .from('listings')
+      .select('title')
+      .eq('listing_id', activeChat.listingId)
+      .single()
+      .then(({ data }) => {
+        if (!cancelled) setActiveListingTitle(data?.title || null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeChat?.listingId]);
+
   useEffect(() => {
     if (!activeChat || !currentUserId) return;
 
-    const fetchChatThread = async () => {
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .or(
-          `and(sender_id.eq.${currentUserId},receiver_id.eq.${activeChat.partnerId}),and(sender_id.eq.${activeChat.partnerId},receiver_id.eq.${currentUserId})`
-        )
-        .order('created_at', { ascending: true });
-
-      if (error) {
-        console.error('Error loading thread:', error.message);
-      } else {
-        setMessages(data);
-      }
-    };
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load thread on mount / when the active chat changes
     fetchChatThread();
 
     const chatChannel = supabase
@@ -89,7 +186,7 @@ export default function MessagesView({ currentUserId }) {
             (newMsg.sender_id === activeChat.partnerId && newMsg.receiver_id === currentUserId);
 
           if (isBelongingToCurrentThread) {
-            setMessages((prev) => [...prev, newMsg]);
+            appendMessageIfNew(newMsg);
             fetchInbox();
           }
         }
@@ -100,7 +197,7 @@ export default function MessagesView({ currentUserId }) {
       supabase.removeChannel(chatChannel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeChat, currentUserId]);
+  }, [activeChat, currentUserId, fetchChatThread]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -118,7 +215,7 @@ export default function MessagesView({ currentUserId }) {
       is_read: false,
     };
 
-    const { error } = await supabase.from('messages').insert([messagePayload]);
+    const { data, error } = await supabase.from('messages').insert([messagePayload]).select();
 
     if (error) {
       console.error('Failed to insert message:', error.message);
@@ -127,56 +224,68 @@ export default function MessagesView({ currentUserId }) {
 
     setNewMessage('');
 
-    const alreadyExists = conversations.some((c) => c.partnerId === activeChat.partnerId);
-    if (!alreadyExists) {
-      setConversations((prev) => [
-        {
-          partnerId: activeChat.partnerId,
-          listingId: activeChat.listingId,
-          lastMessage: newMessage.trim(),
-          timestamp: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
+    // Show it immediately rather than waiting on the Realtime subscription --
+    // Realtime replication isn't guaranteed to be enabled for this table, and
+    // even when it is, there's no reason to wait on a round trip just to see
+    // the message we ourselves just sent.
+    if (data?.[0]) {
+      appendMessageIfNew(data[0]);
     }
+
+    fetchInbox();
   };
 
-  // Resolve the target user's ID from their email via the users table.
-  // NOTE: the primary key column on public.users is `user_id`, not `id`.
-  const handleSelectRecipientByEmail = async (e) => {
+  // Live search-as-you-type by name, rather than requiring an exact email
+  // match. Returns real candidates to pick from instead of a text field that
+  // silently fails on a typo or a duplicate name.
+  const handleNameQueryChange = async (e) => {
+    const value = e.target.value;
+    setNameQuery(value);
+    setSelectedRecipient(null);
+    setModalError('');
+
+    const trimmed = value.trim();
+    if (trimmed.length < 2) {
+      setNameResults([]);
+      return;
+    }
+
+    setSearchingNames(true);
+    const { data, error } = await supabase
+      .from('users')
+      .select('user_id, user_name, email, role')
+      .ilike('user_name', `%${trimmed}%`)
+      .neq('user_id', currentUserId)
+      .limit(6);
+    setSearchingNames(false);
+
+    if (!error) setNameResults(data || []);
+  };
+
+  const handlePickRecipient = (user) => {
+    setSelectedRecipient(user);
+    setNameQuery(user.user_name);
+    setNameResults([]);
+  };
+
+  const handleStartConversation = (e) => {
     e.preventDefault();
     setModalError('');
 
-    const targetEmail = newChatEmail.trim().toLowerCase();
-
-    if (!targetEmail) {
-      setModalError('Please enter a recipient email address.');
+    if (!selectedRecipient) {
+      setModalError('Please search for and select a recipient from the list.');
       return;
     }
 
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('user_id')
-      .eq('email', targetEmail)
-      .single();
-
-    if (userError || !userData) {
-      setModalError('No user account discovered matching that email address.');
-      return;
-    }
-
-    if (userData.user_id === currentUserId) {
-      setModalError('You cannot open a thread with yourself.');
-      return;
-    }
-
+    setPartnerProfiles((prev) => ({ ...prev, [selectedRecipient.user_id]: selectedRecipient }));
     setActiveChat({
-      partnerId: userData.user_id,
-      partnerEmail: targetEmail,
+      partnerId: selectedRecipient.user_id,
       listingId: newChatListingId.trim() || null,
     });
 
-    setNewChatEmail('');
+    setNameQuery('');
+    setNameResults([]);
+    setSelectedRecipient(null);
     setNewChatListingId('');
     setIsModalOpen(false);
   };
@@ -216,9 +325,7 @@ export default function MessagesView({ currentUserId }) {
                   activeChat?.partnerId === chat.partnerId ? 'bg-slate-200' : 'hover:bg-slate-100'
                 }`}
               >
-                <div className="font-semibold text-sm text-slate-700">
-                  {chat.partnerEmail ? chat.partnerEmail : `User ID: ${chat.partnerId.substring(0, 8)}...`}
-                </div>
+                <div className="font-semibold text-sm text-slate-700 truncate">{getPartnerLabel(chat.partnerId)}</div>
                 <div className="text-xs text-slate-500 truncate mt-1">
                   {chat.lastMessage || <span className="italic text-slate-400">Empty conversation...</span>}
                 </div>
@@ -232,12 +339,22 @@ export default function MessagesView({ currentUserId }) {
       <div className="w-[70%] flex flex-col bg-slate-100">
         {activeChat ? (
           <>
-            <div className="p-4 bg-white border-b border-slate-200 font-semibold text-slate-800">
-              Conversation with: {activeChat.partnerEmail || activeChat.partnerId}
-              {activeChat.listingId && (
-                <span className="block text-xs text-slate-500 font-normal mt-0.5">
-                  Regarding Unit ID: {activeChat.listingId}
-                </span>
+            <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="font-semibold text-slate-800 min-w-0">
+                <div className="truncate">Conversation with: {getPartnerLabel(activeChat.partnerId)}</div>
+                {activeChat.listingId && (
+                  <span className="block text-xs text-slate-500 font-normal mt-0.5 truncate">
+                    Regarding: {activeListingTitle || `Unit ${activeChat.listingId.slice(0, 8)}...`}
+                  </span>
+                )}
+              </div>
+              {userRole === 'tenant' && activeChat.listingId && (
+                <button
+                  onClick={() => setShowScheduleTour(true)}
+                  className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition-all shrink-0"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" /> Schedule Tour
+                </button>
               )}
             </div>
 
@@ -302,6 +419,9 @@ export default function MessagesView({ currentUserId }) {
                 onClick={() => {
                   setIsModalOpen(false);
                   setModalError('');
+                  setNameQuery('');
+                  setNameResults([]);
+                  setSelectedRecipient(null);
                 }}
                 className="text-slate-400 hover:text-slate-700 text-lg"
               >
@@ -315,19 +435,42 @@ export default function MessagesView({ currentUserId }) {
               </div>
             )}
 
-            <form onSubmit={handleSelectRecipientByEmail} className="flex flex-col gap-3.5">
-              <div>
+            <form onSubmit={handleStartConversation} className="flex flex-col gap-3.5">
+              <div className="relative">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Recipient User Email
+                  Recipient Name
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  placeholder="Enter tenant or landlord email address..."
-                  value={newChatEmail}
-                  onChange={(e) => setNewChatEmail(e.target.value)}
+                  placeholder="Start typing a tenant or landlord's name..."
+                  value={nameQuery}
+                  onChange={handleNameQueryChange}
+                  autoComplete="off"
                   className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-sm outline-none focus:ring-1 focus:ring-blue-500"
                 />
+
+                {nameQuery.trim().length >= 2 && !selectedRecipient && (
+                  <div className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    {searchingNames ? (
+                      <div className="p-3 text-xs text-slate-400">Searching...</div>
+                    ) : nameResults.length === 0 ? (
+                      <div className="p-3 text-xs text-slate-400">No matching users found.</div>
+                    ) : (
+                      nameResults.map((user) => (
+                        <button
+                          type="button"
+                          key={user.user_id}
+                          onClick={() => handlePickRecipient(user)}
+                          className="w-full text-left px-3 py-2.5 hover:bg-slate-50 border-b border-slate-50 last:border-b-0"
+                        >
+                          <div className="text-sm font-semibold text-slate-800">{user.user_name}</div>
+                          <div className="text-[11px] text-slate-400 capitalize">{user.role}</div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -345,13 +488,29 @@ export default function MessagesView({ currentUserId }) {
 
               <button
                 type="submit"
-                className="py-3 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors mt-1.5"
+                disabled={!selectedRecipient}
+                className="py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-sm font-semibold transition-colors mt-1.5"
               >
                 Go to Conversation Thread
               </button>
             </form>
           </div>
         </div>
+      )}
+
+      {userRole === 'tenant' && activeChat?.listingId && (
+        <ScheduleTourModal
+          open={showScheduleTour}
+          onClose={() => setShowScheduleTour(false)}
+          tenantId={currentUserId}
+          landlordId={activeChat.partnerId}
+          listingId={activeChat.listingId}
+          listingTitle={activeListingTitle}
+          onScheduled={() => {
+            fetchChatThread();
+            fetchInbox();
+          }}
+        />
       )}
     </div>
   );
