@@ -41,7 +41,7 @@ function TenantDashboard({ sessionUser, userName }) {
     filteredListings,
   } = useListingFilters(listings);
   const { favoriteListings, favoriteIds, loading: favoritesLoading, toggleFavorite } = useFavorites(sessionUser?.id);
-  const { tours, loading: toursLoading, errorMsg: toursError, updateStatus: updateTourStatus } = useTours({
+  const { tours, loading: toursLoading, errorMsg: toursError, updateStatus: updateTourStatus, refetch: refetchTours } = useTours({
     userId: sessionUser?.id,
     role: 'tenant',
   });
@@ -207,7 +207,12 @@ function TenantDashboard({ sessionUser, userName }) {
           sessionUser ? (
             <div className="space-y-4">
               <MessagesBanner />
-              <MessagesView currentUserId={sessionUser.id} userRole="tenant" openChatRequest={pendingChatRequest} />
+              <MessagesView
+                currentUserId={sessionUser.id}
+                userRole="tenant"
+                openChatRequest={pendingChatRequest}
+                onTourScheduled={refetchTours}
+              />
             </div>
           ) : (
             <div className="bg-white border border-slate-100 rounded-2xl p-8 text-center text-slate-400 text-xs">

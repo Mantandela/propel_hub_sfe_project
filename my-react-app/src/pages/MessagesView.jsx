@@ -3,7 +3,7 @@ import { CalendarPlus } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 import ScheduleTourModal from '../components/ScheduleTourModal';
 
-export default function MessagesView({ currentUserId, userRole, openChatRequest }) {
+export default function MessagesView({ currentUserId, userRole, openChatRequest, onTourScheduled }) {
   const [conversations, setConversations] = useState([]);
   const [activeChat, setActiveChat] = useState(null); // { partnerId, listingId }
   const [messages, setMessages] = useState([]);
@@ -509,6 +509,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest 
           onScheduled={() => {
             fetchChatThread();
             fetchInbox();
+            onTourScheduled?.();
           }}
         />
       )}
