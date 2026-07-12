@@ -98,5 +98,12 @@ export const registerUser = async ({ email, password, fullName, phone, role }) =
     throw insertError;
   }
 
+  // signUp() may auto-confirm and establish a live session immediately,
+  // which fires App.jsx's onAuthStateChange listener before this profile
+  // row exists — that race causes it to default the role to 'tenant' and
+  // never re-check. Sign back out so the user lands on the sign-in screen
+  // and their next explicit loginUser() reads the correct, already-saved role.
+  await supabase.auth.signOut();
+
   return authData.user;
 };
