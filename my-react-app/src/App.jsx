@@ -3,6 +3,7 @@ import { supabase } from './utils/supabaseClient';
 import AuthPage from './pages/Auth.jsx';
 import TenantDashboard from './pages/TenantDashboard.jsx';
 import LandlordDashboard from './pages/LandlordDashboard.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 
 function App() {
   const [session, setSession] = useState(null);
@@ -61,6 +62,10 @@ function App() {
 
   if (!session) {
     return <AuthPage />;
+  }
+
+  if (role === 'admin') {
+    return <AdminDashboard sessionUser={session.user} userName={userName} />;
   }
 
   if (role === 'landlord' || role === 'owner') {
