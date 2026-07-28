@@ -2,12 +2,14 @@ import { useState } from 'react';
 import MessagesView from './MessagesView';
 import DashboardSidebar from '../components/DashboardSidebar';
 import ListingCard from '../components/ListingCard';
+import ListingDetailsModal from '../components/ListingDetailsModal';
 import MessagesBanner from '../components/MessagesBanner';
 import TourBookingsList from '../components/TourBookingsList';
 import { useListings } from '../hooks/useListings';
 import { useListingFilters } from '../hooks/useListingFilters';
 import { useFavorites } from '../hooks/useFavorites';
 import { useTours } from '../hooks/useTours';
+import { PROPERTY_TYPES } from '../constants/propertyTypes';
 import { Compass, MessageSquare, Calendar, Heart, Search, SlidersHorizontal } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -27,6 +29,7 @@ const TAB_TITLES = {
 function TenantDashboard({ sessionUser, userName }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [pendingChatRequest, setPendingChatRequest] = useState(null);
+  const [viewingListing, setViewingListing] = useState(null);
   const { listings, loading, errorMsg } = useListings();
   const {
     searchQuery,
@@ -52,6 +55,7 @@ function TenantDashboard({ sessionUser, userName }) {
   const handleContact = (listing) => {
     setPendingChatRequest({ partnerId: listing.owner_id, listingId: listing.listing_id, requestedAt: Date.now() });
     setActiveTab('messages');
+    setViewingListing(null);
   };
 
   return (
@@ -129,10 +133,9 @@ function TenantDashboard({ sessionUser, userName }) {
                     className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
                   >
                     <option>All Types</option>
-                    <option>Apartment</option>
-                    <option>Penthouse</option>
-                    <option>Studio</option>
-                    <option>Bedsitter</option>
+                    {PROPERTY_TYPES.map((type) => (
+                      <option key={type}>{type}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -191,6 +194,7 @@ function TenantDashboard({ sessionUser, userName }) {
                           key={apt.listing_id}
                           listing={apt}
                           onContact={handleContact}
+                          onViewDetails={setViewingListing}
                           isFavorited={favoriteIds.has(apt.listing_id)}
                           onToggleFavorite={toggleFavorite}
                         />
@@ -248,6 +252,7 @@ function TenantDashboard({ sessionUser, userName }) {
                   key={listing.listing_id}
                   listing={listing}
                   onContact={handleContact}
+                  onViewDetails={setViewingListing}
                   isFavorited
                   onToggleFavorite={toggleFavorite}
                 />
@@ -256,6 +261,8 @@ function TenantDashboard({ sessionUser, userName }) {
           )
         )}
       </main>
+
+      <ListingDetailsModal listing={viewingListing} onClose={() => setViewingListing(null)} onContact={handleContact} />
     </div>
   );
 }

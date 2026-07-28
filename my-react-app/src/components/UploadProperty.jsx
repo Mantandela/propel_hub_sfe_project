@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Plus, ImagePlus, X, Loader2 } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 import { uploadImagesToCloudinary } from '../utils/cloudinaryUpload';
+import LocationPickerMap from './LocationPickerMap';
+import { PROPERTY_TYPES } from '../constants/propertyTypes';
 
-const PROPERTY_TYPES = ['Apartment', 'Studio', 'Penthouse', 'Townhouse', 'Bedsitter', 'Loft'];
+const MAX_IMAGES = 5;
 const NEIGHBORHOODS = ['Kilimani', 'Westlands', 'Kileleshwa', 'Roysambu', 'Lavington', 'Ngong Road'];
 const AMENITIES = [
   'High-speed Wi-Fi',
@@ -29,6 +31,8 @@ const EMPTY_FORM = {
   bathrooms: '',
   squareFeet: '',
   address: '',
+  latitude: null,
+  longitude: null,
   transitNotes: '',
   amenities: [],
   description: '',
@@ -53,7 +57,14 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
 
   const handleFilesSelected = (e) => {
     const files = Array.from(e.target.files || []);
-    setImageFiles((prev) => [...prev, ...files]);
+    setImageFiles((prev) => {
+      const remainingSlots = MAX_IMAGES - prev.length;
+      if (remainingSlots <= 0) return prev;
+      if (files.length > remainingSlots) {
+        setErrorMsg(`You can upload up to ${MAX_IMAGES} photos per listing.`);
+      }
+      return [...prev, ...files.slice(0, remainingSlots)];
+    });
     e.target.value = '';
   };
 
@@ -70,12 +81,26 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
     setImageFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const handlePinChange = (lat, lng) => {
+    setForm((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
     if (!form.title.trim() || !form.rentAmount || !form.address.trim() || !form.description.trim()) {
       setErrorMsg('Please fill in at least the title, monthly rent, street address, and description.');
+      return;
+    }
+
+    if (form.latitude == null || form.longitude == null) {
+      setErrorMsg('Please click on the map to drop a pin at the exact location.');
+      return;
+    }
+
+    if (imageFiles.length > MAX_IMAGES) {
+      setErrorMsg(`You can upload up to ${MAX_IMAGES} photos per listing.`);
       return;
     }
 
@@ -94,6 +119,8 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
           rent_amount: Number(form.rentAmount),
           deposit_amount: form.depositAmount ? Number(form.depositAmount) : null,
           location: `${form.address.trim()}, ${form.neighborhood}, Nairobi`,
+          latitude: form.latitude,
+          longitude: form.longitude,
           property_type: form.propertyType,
           bedrooms: form.bedrooms ? Number(form.bedrooms) : null,
           bathrooms: form.bathrooms ? Number(form.bathrooms) : null,
@@ -257,6 +284,16 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
         </div>
 
         <div>
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Pin Exact Location on Map *</label>
+          <LocationPickerMap latitude={form.latitude} longitude={form.longitude} onChange={handlePinChange} />
+          <p className="text-[10px] text-slate-400 mt-1.5">
+            {form.latitude != null
+              ? `Pin set at ${form.latitude.toFixed(5)}, ${form.longitude.toFixed(5)}. Click elsewhere to move it.`
+              : 'Click anywhere on the map to drop a pin at this property.'}
+          </p>
+        </div>
+
+        <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Estimated Transit / Commute Details</label>
           <input
             type="text"
@@ -305,7 +342,9 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
         </label>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Property Photos</label>
+          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+            Property Photos ({imageFiles.length}/{MAX_IMAGES})
+          </label>
           <div className="flex flex-wrap gap-3">
             {imageFiles.map((file, index) => (
               <div key={index} className="relative w-20 h-20 rounded-lg overflow-hidden border border-slate-200 group">
@@ -319,13 +358,17 @@ function UploadProperty({ ownerId, onUploadSuccess }) {
                 </button>
               </div>
             ))}
-            <label className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-1 text-slate-400 cursor-pointer hover:border-blue-400 hover:text-blue-500 transition-colors">
-              <ImagePlus className="w-4 h-4" />
-              <span className="text-[9px] font-semibold">Add photo</span>
-              <input type="file" accept="image/*" multiple onChange={handleFilesSelected} className="hidden" />
-            </label>
+            {imageFiles.length < MAX_IMAGES && (
+              <label className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-1 text-slate-400 cursor-pointer hover:border-blue-400 hover:text-blue-500 transition-colors">
+                <ImagePlus className="w-4 h-4" />
+                <span className="text-[9px] font-semibold">Add photo</span>
+                <input type="file" accept="image/*" multiple onChange={handleFilesSelected} className="hidden" />
+              </label>
+            )}
           </div>
-          <p className="text-[10px] text-slate-400 mt-1.5">Photos upload to Cloudinary when you submit this form.</p>
+          <p className="text-[10px] text-slate-400 mt-1.5">
+            Up to {MAX_IMAGES} photos.
+          </p>
         </div>
 
         <button
