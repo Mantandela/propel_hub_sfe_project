@@ -17,7 +17,11 @@ export function useListings() {
 
       const { data, error } = await supabase
         .from('listings')
-        .select('listing_id, owner_id, title, description, rent_amount, location, property_type, is_furnished, status, images, created_at');
+        .select(
+          'listing_id, owner_id, title, description, rent_amount, deposit_amount, location, latitude, longitude, property_type, bedrooms, bathrooms, square_feet, transit_notes, amenities, is_furnished, status, approval_status, images, created_at'
+        )
+        .eq('status', 'available')
+        .eq('approval_status', 'approved');
 
       if (error) throw error;
       setListings(data || []);
