@@ -30,8 +30,8 @@ function AdminDashboard({ sessionUser, userName }) {
       .select('sender_id, receiver_id')
       .then(({ data }) => {
         if (cancelled || !data) return;
-        // Count distinct unordered (sender, receiver) pairs as "conversations" --
-        // only touches the two ID columns, never message content.
+        
+        
         const pairs = new Set(data.map((m) => [m.sender_id, m.receiver_id].sort().join('::')));
         setConversationCount(pairs.size);
       });

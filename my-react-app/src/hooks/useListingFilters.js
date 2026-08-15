@@ -2,10 +2,7 @@ import { useState, useMemo } from 'react';
 
 const DEFAULT_MAX_RENT = 250000;
 
-/**
- * Holds filter UI state and derives filteredListings from a source list.
- * Usage: const { filteredListings, ...filterControls } = useListingFilters(listings);
- */
+
 export function useListingFilters(listings) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('All Types');

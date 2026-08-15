@@ -16,9 +16,6 @@ vi.mock('../utils/cloudinaryUpload', () => ({
   uploadImagesToCloudinary: vi.fn().mockResolvedValue([]),
 }));
 
-// The real map picker needs real layout/geometry that jsdom doesn't provide.
-// Stub it with a button that reports a fixed pin, so submit-flow tests can
-// satisfy the "pin required" validation without driving an actual Leaflet map.
 vi.mock('./LocationPickerMap', () => ({
   default: ({ onChange }) => (
     <button type="button" onClick={() => onChange(-1.28333, 36.81667)}>
@@ -64,7 +61,7 @@ describe('UploadProperty image limit', () => {
     });
     expect(screen.getByText('Property Photos (5/5)')).toBeInTheDocument();
 
-    // Add-photo control is gone, so there's nothing left to select more files with.
+    
     expect(getFileInput()).toBeNull();
   });
 

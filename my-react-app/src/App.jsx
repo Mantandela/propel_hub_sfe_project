@@ -35,14 +35,14 @@ function App() {
       setLoading(false);
     };
 
-    // 1. Check for an active session right when the app loads
+    
     supabase.auth.getSession().then(({ data: { session } }) => {
       loadSessionAndRole(session);
     });
 
-    // 2. Listen for auth state changes (login, logout, token refresh).
-    //    This is what actually redirects the user after Auth.jsx calls
-    //    loginUser() — no manual navigate() needed.
+    
+    
+    
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {

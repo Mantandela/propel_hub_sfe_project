@@ -2,12 +2,7 @@ import { useState } from 'react';
 import { X, Video, MapPinned, Loader2, Check } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Lets a tenant request a virtual or in-person tour for the listing tied to
- * the currently open conversation. Also drops a companion message into that
- * conversation so the landlord sees the request without checking a separate
- * tab.
- */
+
 function ScheduleTourModal({ open, onClose, tenantId, landlordId, listingId, listingTitle, onScheduled }) {
   const [tourType, setTourType] = useState('virtual');
   const [scheduledAt, setScheduledAt] = useState('');
@@ -20,9 +15,9 @@ function ScheduleTourModal({ open, onClose, tenantId, landlordId, listingId, lis
 
   const handleDateTimeChange = (e) => {
     setScheduledAt(e.target.value);
-    // Re-editing the time after confirming it should require re-confirming --
-    // otherwise a stale "confirmed" state could stay visible for a time that
-    // was since changed.
+    
+    
+    
     setTimeConfirmed(false);
   };
 

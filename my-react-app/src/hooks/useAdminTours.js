@@ -1,17 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Admin-only: fetches every tour booking on the platform, with both the
- * tenant's and landlord's names attached (unlike useTours, which only
- * resolves the "other party" relative to a single logged-in user, since an
- * admin needs to see both sides of each booking at once).
- *
- * Requires the admin RLS policies in
- * supabase/migrations/0006_admin_role_access.sql to be applied.
- *
- * Returns { tours, loading, errorMsg, refetch, forceCancel }.
- */
+
 export function useAdminTours() {
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +41,7 @@ export function useAdminTours() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load on mount
+    
     fetchTours();
   }, [fetchTours]);
 

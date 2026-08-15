@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Fetches active listings from Supabase.
- * Returns { listings, loading, errorMsg, refetch }.
- */
+
 export function useListings() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +31,7 @@ export function useListings() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load listings on mount
+    
     fetchListings();
   }, [fetchListings]);
 

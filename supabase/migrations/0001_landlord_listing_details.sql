@@ -1,16 +1,16 @@
--- Adds the structured property-detail fields the landlord "Upload Property" /
--- "Manage Properties" screens need: bedrooms, bathrooms, square footage,
--- deposit, commute notes, an amenities checklist, and an approval_status
--- field for the future admin-approval workflow (admin dashboard not built
--- yet, but listings should already carry a 'pending' state so that work can
--- slot in later without another migration).
---
--- All additive and nullable/defaulted, so it's safe to run against the
--- existing (currently empty) listings table.
---
--- Run this once in the Supabase SQL editor (Project -> SQL Editor -> New query).
--- The anon key used by the app cannot run DDL, so this can't be applied from
--- application code.
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 alter table public.listings
   add column if not exists bedrooms smallint,

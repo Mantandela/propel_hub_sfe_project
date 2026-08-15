@@ -26,10 +26,10 @@ function Auth() {
     try {
       if (isLogin) {
         await loginUser(formData.email, formData.password);
-        // No manual redirect here — App.jsx listens for Supabase's auth
-        // state change and automatically swaps in the right dashboard
-        // once the session updates. Keeping redirect logic in one place
-        // avoids relying on react-router being set up in this component.
+        
+        
+        
+        
       } else {
         await registerUser({
           email: formData.email,
@@ -56,7 +56,7 @@ function Auth() {
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-900 p-4 font-sans text-slate-800">
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden min-h-155">
 
-        {/* Left Side: Gradient Banner */}
+        {}
         <div className="w-full md:w-[42%] bg-linear-to-b from-brand-blue to-[#07162c] p-10 flex flex-col justify-between text-white">
           <div className="flex items-center gap-3">
             <div className="bg-white p-1.5 rounded-xl shadow-md w-22 h-20 flex items-center justify-center overflow-hidden">
@@ -80,7 +80,7 @@ function Auth() {
           <div className="text-[10px] text-slate-400 tracking-widest uppercase">Propel Hub Standard</div>
         </div>
 
-        {/* Right Side: Authentication Form */}
+        {}
         <div className="w-full md:w-[58%] p-8 md:p-12 flex flex-col justify-center bg-white">
 
           <div className="bg-slate-100 p-1.5 rounded-2xl flex mb-8 w-full max-w-md mx-auto shadow-inner">

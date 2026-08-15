@@ -12,13 +12,7 @@ function formatScheduledAt(value) {
   return new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/**
- * Platform-wide tour tracker. Unlike TourBookingsList (tenant/landlord
- * views, scoped to one side of a booking), this shows both parties on every
- * row and only offers one action: force-cancel, for resolving
- * double-bookings or disputes -- it doesn't confirm/decline on a landlord's
- * behalf, since that's their call, not the platform's.
- */
+
 function AdminToursOverride({ tours, loading, errorMsg, forceCancel }) {
   const handleForceCancel = async (tour) => {
     const confirmed = window.confirm(

@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { LogOut, ChevronUp } from 'lucide-react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Shared dashboard sidebar shell used by TenantDashboard and LandlordDashboard,
- * so the nav shell isn't duplicated between them.
- *
- * navItems: [{ key, label, icon: LucideIconComponent, badge? }]
- * activeAccent: tailwind bg class for the active nav item + its glow shadow,
- * lets each dashboard keep its own accent color without duplicating the shell.
- */
+
 function DashboardSidebar({ navItems, activeTab, setActiveTab, sessionUser, userName, roleLabel, activeAccent = 'bg-blue-600 shadow-blue-600/30' }) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const displayName = userName || sessionUser?.email?.split('@')[0] || 'User Account';

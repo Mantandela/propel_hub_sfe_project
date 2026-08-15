@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { registerUser, loginUser } from './authService';
 import { supabase } from './supabaseClient';
 
-// Mock the Supabase client entirely so this test never touches the network
-// or requires real credentials — it's testing our validation logic only.
+
+
 vi.mock('./supabaseClient', () => ({
   supabase: {
     auth: {

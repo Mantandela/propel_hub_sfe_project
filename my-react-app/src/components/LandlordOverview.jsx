@@ -14,11 +14,7 @@ function StatCard({ icon: Icon, iconBg, iconColor, label, value }) {
   );
 }
 
-/**
- * Top stat-card row for the Landlord Workspace. Derives its numbers from the
- * listings and tours already loaded by useLandlordListings / useTours in
- * LandlordDashboard, so it doesn't run its own queries.
- */
+
 function LandlordOverview({ listings, tours = [] }) {
   const totalHouses = listings.length;
   const pendingApprovals = listings.filter((l) => l.approval_status === 'pending').length;

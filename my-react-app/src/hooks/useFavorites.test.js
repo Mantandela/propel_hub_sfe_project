@@ -3,7 +3,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { useFavorites } from './useFavorites';
 import { supabase } from '../utils/supabaseClient';
 
-// Mock the Supabase client entirely so this test never touches the network.
+
 vi.mock('../utils/supabaseClient', () => ({
   supabase: {
     from: vi.fn(),

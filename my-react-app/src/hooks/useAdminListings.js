@@ -1,20 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Admin-only: fetches every listing on the platform (not scoped to a single
- * owner), with the owning landlord's name/email resolved via a follow-up
- * query -- same two-step pattern as useTours/useFavorites, since embedding
- * listings -> users isn't attempted elsewhere in this codebase and its FK
- * relationship isn't guaranteed to be registered the way PostgREST expects.
- *
- * Requires the admin RLS policies in
- * supabase/migrations/0006_admin_role_access.sql to be applied, otherwise
- * this silently returns only whatever the signed-in admin could already see
- * under the existing tenant/landlord policies.
- *
- * Returns { listings, loading, errorMsg, refetch, setApprovalStatus, deleteListing }.
- */
+
 export function useAdminListings() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +37,7 @@ export function useAdminListings() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load on mount
+    
     fetchListings();
   }, [fetchListings]);
 

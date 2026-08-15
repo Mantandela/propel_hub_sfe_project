@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { Search, ImageOff, Trash2 } from 'lucide-react';
 
-/**
- * Read-mostly directory of every listing on the platform, regardless of
- * approval/availability status or owner. Deliberately shows a real
- * approval_status badge instead of a star rating -- there's no reviews
- * table in this schema, so a rating column would just be fabricated data.
- */
+
 function AdminPropertyDatabase({ listings, loading, errorMsg, deleteListing }) {
   const [query, setQuery] = useState('');
 

@@ -39,11 +39,7 @@ const EMPTY_FORM = {
   isFurnished: false,
 };
 
-/**
- * Upload a new rental listing. Photos are pushed to Cloudinary (unsigned
- * upload preset) so we're not eating into Supabase storage, then their
- * secure URLs are stored on listings.images.
- */
+
 function UploadProperty({ ownerId, onUploadSuccess }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [imageFiles, setImageFiles] = useState([]);

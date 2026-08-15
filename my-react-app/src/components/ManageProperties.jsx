@@ -21,11 +21,7 @@ function Badge({ meta }) {
   );
 }
 
-/**
- * Landlord's own listings, with inline availability control and delete.
- * All data comes from useLandlordListings in LandlordDashboard, scoped to
- * the signed-in owner via owner_id.
- */
+
 function ManageProperties({ listings, loading, errorMsg, updateStatus, deleteListing }) {
   const handleDelete = async (listing) => {
     const confirmed = window.confirm(`Remove "${listing.title}" from your listings? This can't be undone.`);

@@ -5,15 +5,15 @@ import ScheduleTourModal from '../components/ScheduleTourModal';
 
 export default function MessagesView({ currentUserId, userRole, openChatRequest, onTourScheduled }) {
   const [conversations, setConversations] = useState([]);
-  const [activeChat, setActiveChat] = useState(null); // { partnerId, listingId }
+  const [activeChat, setActiveChat] = useState(null); 
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [activeListingTitle, setActiveListingTitle] = useState(null);
   const [showScheduleTour, setShowScheduleTour] = useState(false);
-  // { [user_id]: { user_name, email } } -- resolves partner IDs to display
-  // names everywhere in this view, regardless of how the chat was opened
-  // (clicked from the sidebar, "Contact Agent", or the name search below).
+  
+  
+  
   const [partnerProfiles, setPartnerProfiles] = useState({});
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,10 +31,10 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
     return profile?.user_name || profile?.email || 'Loading...';
   };
 
-  // Guards against showing a message twice: once from the optimistic append
-  // in handleSendMessage, and again if a Realtime INSERT event for the same
-  // row also arrives (Realtime replication may or may not be enabled for
-  // this table, so both paths need to be safe on their own).
+  
+  
+  
+  
   const appendMessageIfNew = (message) => {
     setMessages((prev) => (prev.some((m) => m.message_id === message.message_id) ? prev : [...prev, message]));
   };
@@ -82,9 +82,9 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
       }
     }
 
-    // Functional form is required here: this runs after an await, so a
-    // closed-over `activeChat` would be stale and could clobber a chat that
-    // was prefilled (e.g. by "Contact Agent") while this fetch was in flight.
+    
+    
+    
     if (conversationList.length > 0) {
       setActiveChat((current) => current || conversationList[0]);
     }
@@ -92,17 +92,17 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load inbox on mount / when the user changes
+    
     if (currentUserId) fetchInbox();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [currentUserId]);
 
-  // Lets a parent (e.g. "Contact Agent" on a listing card) jump straight
-  // into a conversation with a specific owner about a specific listing,
-  // instead of requiring the user to know that person's email.
+  
+  
+  
   useEffect(() => {
     if (openChatRequest?.partnerId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: parent is requesting a specific chat be opened
+      
       setActiveChat({ partnerId: openChatRequest.partnerId, listingId: openChatRequest.listingId || null });
     }
   }, [openChatRequest]);
@@ -148,7 +148,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
 
   useEffect(() => {
     if (!activeChat?.listingId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: clear stale title when switching to a listing-less chat
+      
       setActiveListingTitle(null);
       return;
     }
@@ -171,7 +171,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
   useEffect(() => {
     if (!activeChat || !currentUserId) return;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load thread on mount / when the active chat changes
+    
     fetchChatThread();
 
     const chatChannel = supabase
@@ -196,7 +196,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
     return () => {
       supabase.removeChannel(chatChannel);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [activeChat, currentUserId, fetchChatThread]);
 
   useEffect(() => {
@@ -224,10 +224,10 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
 
     setNewMessage('');
 
-    // Show it immediately rather than waiting on the Realtime subscription --
-    // Realtime replication isn't guaranteed to be enabled for this table, and
-    // even when it is, there's no reason to wait on a round trip just to see
-    // the message we ourselves just sent.
+    
+    
+    
+    
     if (data?.[0]) {
       appendMessageIfNew(data[0]);
     }
@@ -235,9 +235,9 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
     fetchInbox();
   };
 
-  // Live search-as-you-type by name, rather than requiring an exact email
-  // match. Returns real candidates to pick from instead of a text field that
-  // silently fails on a typo or a duplicate name.
+  
+  
+  
   const handleNameQueryChange = async (e) => {
     const value = e.target.value;
     setNameQuery(value);
@@ -301,7 +301,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
 
   return (
     <div className="flex h-[80vh] border border-slate-200 rounded-xl overflow-hidden bg-white font-sans">
-      {/* Sidebar */}
+      {}
       <div className="w-[30%] border-r border-slate-200 bg-slate-50 overflow-y-auto flex flex-col">
         <div className="p-4 border-b border-slate-200 font-bold text-slate-800 flex justify-between items-center">
           <span>Inboxes</span>
@@ -335,7 +335,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
         </div>
       </div>
 
-      {/* Main chat area */}
+      {}
       <div className="w-[70%] flex flex-col bg-slate-100">
         {activeChat ? (
           <>
@@ -409,7 +409,7 @@ export default function MessagesView({ currentUserId, userRole, openChatRequest,
         )}
       </div>
 
-      {/* New conversation modal */}
+      {}
       {isModalOpen && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-white rounded-xl w-100 p-6 shadow-xl border border-slate-200">

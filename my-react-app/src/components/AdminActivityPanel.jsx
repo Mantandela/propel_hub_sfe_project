@@ -12,13 +12,7 @@ function timeAgo(dateString) {
   return `${days}d ago`;
 }
 
-/**
- * Deliberately NOT a fabricated audit log -- there's no audit_log table in
- * this schema, and inventing log lines (e.g. "user granted developer
- * status") would just be fake data dressed up as a security feature. This
- * shows real numbers and a real recency-sorted feed derived from listings
- * and tours that were already loaded by AdminDashboard.
- */
+
 function AdminActivityPanel({ listings, tours }) {
   const [totalUsers, setTotalUsers] = useState(null);
 

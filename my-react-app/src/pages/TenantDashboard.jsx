@@ -49,9 +49,9 @@ function TenantDashboard({ sessionUser, userName }) {
     role: 'tenant',
   });
 
-  // "Contact Agent" on a listing card jumps straight into a conversation
-  // with that listing's owner, prefilled with the listing so Schedule Tour
-  // (which needs a listing_id) has something to attach to.
+  
+  
+  
   const handleContact = (listing) => {
     setPendingChatRequest({ partnerId: listing.owner_id, listingId: listing.listing_id, requestedAt: Date.now() });
     setActiveTab('messages');

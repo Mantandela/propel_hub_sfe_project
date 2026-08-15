@@ -13,11 +13,7 @@ function ClickToPlacePin({ onChange }) {
   return null;
 }
 
-/**
- * Lets a landlord drop a precise pin for a listing during upload. The map
- * always defaults to Nairobi since every neighborhood this app lists is
- * there; clicking anywhere places (or moves) the single marker.
- */
+
 function LocationPickerMap({ latitude, longitude, onChange }) {
   const hasPin = latitude != null && longitude != null;
   const center = hasPin ? [latitude, longitude] : NAIROBI_CENTER;

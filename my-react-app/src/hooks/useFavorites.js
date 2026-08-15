@@ -1,12 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Tracks and toggles a tenant's saved listings.
- * Returns { favoriteListings, favoriteIds, loading, toggleFavorite }.
- */
+
 export function useFavorites(userId) {
-  const [favorites, setFavorites] = useState([]); // [{ favorite_id, listing_id, listings }]
+  const [favorites, setFavorites] = useState([]); 
   const [loading, setLoading] = useState(true);
 
   const fetchFavorites = useCallback(async () => {
@@ -31,7 +28,7 @@ export function useFavorites(userId) {
   }, [userId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load favorites on mount / when the user changes
+    
     fetchFavorites();
   }, [fetchFavorites]);
 

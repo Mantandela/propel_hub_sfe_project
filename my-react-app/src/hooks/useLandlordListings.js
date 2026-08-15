@@ -1,11 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Fetches the listings owned by a specific landlord, plus mutation helpers
- * for updating a listing's status and deleting a listing.
- * Returns { listings, loading, errorMsg, refetch, updateStatus, deleteListing }.
- */
+
 export function useLandlordListings(ownerId) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +33,7 @@ export function useLandlordListings(ownerId) {
   }, [ownerId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load listings on mount / when the owner changes
+    
     fetchListings();
   }, [fetchListings]);
 

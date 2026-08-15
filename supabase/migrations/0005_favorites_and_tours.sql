@@ -1,9 +1,9 @@
--- Backs the two remaining tenant-side tabs (Favorites, My Bookings) and the
--- new "Schedule Tour" flow in Messages, plus turns the landlord's "Tour
--- Schedules" stat and "Tour Bookings" tab from static placeholders into
--- real features.
---
--- Run this once in the Supabase SQL editor (Project -> SQL Editor -> New query).
+
+
+
+
+
+
 
 create table if not exists public.favorites (
   favorite_id uuid primary key default gen_random_uuid(),

@@ -1,19 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabaseClient';
 
-/**
- * Shared by the tenant's "My Bookings" tab and the landlord's "Tour
- * Bookings" tab -- same tours table, filtered by whichever side of the
- * booking `userId` is on.
- *
- * tours has two foreign keys into public.users (tenant_id, landlord_id),
- * which makes a single embedded PostgREST select ambiguous. Rather than
- * rely on guessing Postgres's auto-generated constraint names, this fetches
- * the "other party" profiles (name/email) in a separate follow-up query
- * and merges them in as `otherParty`.
- *
- * Returns { tours, loading, errorMsg, refetch, updateStatus }.
- */
+
 export function useTours({ userId, role }) {
   const [tours, setTours] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +45,7 @@ export function useTours({ userId, role }) {
   }, [userId, filterColumn, otherPartyColumn]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: load tours on mount / when the owner changes
+    
     fetchTours();
   }, [fetchTours]);
 

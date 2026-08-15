@@ -1,10 +1,6 @@
 import { CheckCircle2, XCircle, ImageOff, ShieldCheck } from 'lucide-react';
 
-/**
- * Moderation queue for newly uploaded listings. Every listing starts with
- * approval_status = 'pending' (see supabase/migrations/0001_landlord_listing_details.sql)
- * -- this is the first UI that ever reads or changes that column.
- */
+
 function AdminListingsApprovals({ listings, loading, errorMsg, setApprovalStatus }) {
   const pending = listings.filter((l) => l.approval_status === 'pending');
 

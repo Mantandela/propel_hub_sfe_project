@@ -15,12 +15,7 @@ function StatCard({ icon: Icon, iconBg, iconColor, label, value, sublabel }) {
   );
 }
 
-/**
- * Top stat-card row for the Administration Panel. Derives its numbers from
- * the listings/tours already loaded by useAdminListings/useAdminTours in
- * AdminDashboard, plus a platform-wide conversation count passed in from
- * there, so this component doesn't run its own queries.
- */
+
 function AdminOverview({ listings, tours, conversationCount }) {
   const totalListings = listings.length;
   const pendingApprovals = listings.filter((l) => l.approval_status === 'pending').length;

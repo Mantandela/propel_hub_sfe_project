@@ -12,11 +12,7 @@ function formatScheduledAt(value) {
   return new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/**
- * Shared by the tenant's "My Bookings" tab and the landlord's "Tour
- * Bookings" tab. Both read from the same tours table via useTours; only the
- * available actions differ (landlord confirms/declines, tenant cancels).
- */
+
 function TourBookingsList({ tours, loading, errorMsg, role, onUpdateStatus, title, subtitle, emptyLabel }) {
   return (
     <div className="bg-white border border-slate-100 rounded-2xl shadow-sm">

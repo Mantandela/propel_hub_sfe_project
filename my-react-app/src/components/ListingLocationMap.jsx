@@ -2,11 +2,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../utils/leafletIconFix';
 
-/**
- * Read-only pin display for a single listing's exact location, used in the
- * tenant-facing details modal. Renders nothing if the listing has no pin
- * (older listings uploaded before the map picker existed).
- */
+
 function ListingLocationMap({ latitude, longitude, label }) {
   if (latitude == null || longitude == null) return null;
 
