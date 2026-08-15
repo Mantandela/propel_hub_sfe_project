@@ -17,5 +17,10 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Flags the standard fetch-on-mount effect pattern (useEffect(() => { fetchX() }, []))
+      // that React's own docs recommend; not applicable outside React Compiler codebases.
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])
